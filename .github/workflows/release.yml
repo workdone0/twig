@@ -46,8 +46,8 @@ jobs:
         include:
           - {target: x86_64-unknown-linux-gnu, os: ubuntu-22.04, method: cargo, binary: twig}
           - {target: aarch64-unknown-linux-gnu, os: ubuntu-22.04, method: cross, binary: twig}
-          - {target: x86_64-apple-darwin, os: macos-14, method: cargo, binary: twig}
-          - {target: aarch64-apple-darwin, os: macos-14, method: cargo, binary: twig}
+          - {target: x86_64-apple-darwin, os: macos-latest, method: cargo, binary: twig}
+          - {target: aarch64-apple-darwin, os: macos-latest, method: cargo, binary: twig}
           - {target: x86_64-pc-windows-msvc, os: windows-latest, method: cargo, binary: twig.exe}
     runs-on: ${{ matrix.os }}
     steps:
