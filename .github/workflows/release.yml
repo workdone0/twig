@@ -104,6 +104,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.resolve.outputs.sha }}
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -112,6 +113,47 @@ jobs:
         run: |
           cd artifacts
           for file in *.tar.gz; do sha256sum "$file" > "$file.sha256"; done
+      - name: Generate release.txt
+        env:
+          TAG: ${{ needs.resolve.outputs.tag }}
+          SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          PREV_TAG=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -Fxv "$TAG" | head -n 1 || true)
+          {
+            echo "# Twig $TAG"
+            echo ""
+            if [[ -n "$PREV_TAG" ]]; then
+              echo "## Changes since $PREV_TAG"
+              echo ""
+              git log --no-merges --pretty=format:'- %s (%h)' "${PREV_TAG}..${SHA}"
+              echo ""
+            else
+              echo "## Changes"
+              echo ""
+              git log --no-merges -n 20 --pretty=format:'- %s (%h)' "$SHA"
+              echo ""
+            fi
+            echo ""
+            echo "## Install"
+            echo ""
+            echo "Linux / macOS:"
+            echo '```bash'
+            echo 'curl -fsSL https://raw.githubusercontent.com/workdone0/twig/master/install.sh | bash'
+            echo '```'
+            echo ""
+            echo "Windows (PowerShell):"
+            echo '```powershell'
+            echo 'Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/workdone0/twig/master/install.ps1 -OutFile install.ps1'
+            echo 'powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1'
+            echo '```'
+            echo ""
+            echo "## Checksums (SHA-256)"
+            echo ""
+            echo '```'
+            cat artifacts/*.sha256
+            echo '```'
+          } > release.txt
+          cp release.txt artifacts/release.txt
       - uses: actions/attest-build-provenance@v2
         with:
           subject-path: artifacts/*.tar.gz
@@ -119,10 +161,6 @@ jobs:
         with:
           tag_name: ${{ needs.resolve.outputs.tag }}
           target_commitish: ${{ needs.resolve.outputs.sha }}
-          body_path: RELEASE_NOTES.md
+          body_path: release.txt
           files: artifacts/*
           fail_on_unmatched_files: true
-      - name: Dispatch website deployment
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run website.yml --ref master

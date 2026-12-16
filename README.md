@@ -1,22 +1,17 @@
 # Twig
 
-**Explore nested data in your browser or terminal.**
+**Explore nested data in your terminal.**
 
-Twig is a local JSON, YAML, and HAR explorer. Follow a branch, search keys and
-values, jump to a path, and copy the value you need without losing your place.
-The web app and terminal interface share one Rust engine, familiar keyboard
-controls, and two themes: Dark and Light.
+Twig is a local JSON, YAML, and HAR explorer for the terminal. Follow a branch,
+search keys and values, jump to a path, and copy the value you need without
+losing your place. It supports familiar keyboard controls, mouse navigation,
+and two themes: Dark and Light.
 
-[Open the web explorer](https://twig.wtf/) · [Install the terminal app](https://twig.wtf/install/) ·
-[User guide](https://twig.wtf/guide/) · [Releases](https://github.com/workdone0/twig/releases)
+[Install](#installation) · [Usage](#usage) · [Keyboard controls](#keyboard-controls) · [Releases](https://github.com/workdone0/twig/releases)
 
 ## Start exploring
 
-In the browser, open [twig.wtf](https://twig.wtf/), then drop a file, choose
-**Open file**, or select **Paste data**. A bundled example is ready to explore
-before you open anything. Files are processed in your browser and are not uploaded.
-
-In the terminal, [install Twig](#installation) and open a file:
+[Install Twig](#installation) and open a file in your terminal:
 
 ```bash
 twig data.json
@@ -25,45 +20,15 @@ twig network.har
 ```
 
 Select a row to inspect it. Press `Enter` to open a container, `Esc` to go back,
-`/` to search, and `?` to see the shortcuts. Both explorers leave the original
-file unchanged. Formatting and JSON repair are separate CLI commands.
+`/` to search, and `?` to see the shortcuts. The TUI leaves the original file
+unchanged. Formatting, validation, and JSON repair are available as CLI flags.
 
-| Choose | When it fits | Where document data lives |
+| Mode | When it fits | Where document data lives |
 | --- | --- | --- |
-| Web explorer | Open a file without installing; inputs up to 20 MiB, subject to resource limits | Memory in the current tab; cleared on close, replacement, or reload |
-| Terminal app | Work offline, explore larger files, or use shell workflows | Local SQLite cache by default; `--no-cache` uses temporary disk storage |
+| Terminal app (TUI) | Explore files interactively offline with Miller columns and inspector | Local SQLite cache by default; `--no-cache` uses temporary disk storage |
 | CLI commands | Format, repair JSON, or validate without an interactive interface | Local processing; output goes to stdout or the file you choose |
 
-The two interfaces share behavior, not sessions. Files, selected paths, and theme
-preferences do not sync between them. See the [browser guide](docs/BROWSER.md)
-for a walkthrough, or the [CLI reference](#cli-reference) for commands.
-
-## Browser explorer
-
-Open [twig.wtf](https://twig.wtf) to select or drop JSON, YAML, or HAR files, paste
-data, or explore bundled examples. Files are processed in your browser and are
-not uploaded. Documents stay in the current tab's memory; closing, replacing,
-or reloading clears them. Only your Dark/Light theme preference is saved in
-browser local storage. No accounts, tracking, or document persistence.
-
-The browser accepts inputs up to **20 MiB**, with additional limits of 250,000
-nodes and 128 MiB of estimated retained data. Actual memory use is higher and
-device-dependent. Dense or deeply nested files can hit these limits earlier.
-Use the installed TUI for larger files, offline use, and terminal workflows.
-
-Click to inspect a row and click a selected container again to open it. Search
-keys/values, jump to paths, and copy paths or complete selected values. Arrow
-keys, `j`/`k`, `h`/`l`, Home/End, `/`, `:`, `n`/`N`, `c`, and `y` work while the
-explorer has focus. Press `t` for Dark/Light, `?` for help, and `q` to close
-the document (the TUI quits). Enter after search or jump returns focus to
-navigation; Esc cancels entry or returns to the parent. Browser shortcuts are
-left intact. On narrow screens the current column is shown; breadcrumbs return to ancestors.
-
-Previews are limited to four levels, 200 nodes, 30 children per container and
-64K displayed characters. **Copy value** exports the complete selection, up to
-10,000 nodes and 4 MiB. Clipboard access depends on browser permissions. Formatting
-and repair remain CLI features. The browser downloads application code from the
-site; install Twig when you need to work without loading a website.
+See the [CLI reference](#cli-reference) for non-interactive commands.
 
 ## Installation
 
@@ -82,7 +47,7 @@ Download the installer, inspect it if desired, then run it:
 
 ```powershell
 Invoke-WebRequest -UseBasicParsing `
-  https://twig.wtf/install.ps1 `
+  https://raw.githubusercontent.com/workdone0/twig/master/install.ps1 `
   -OutFile install.ps1
 powershell -NoProfile `
   -ExecutionPolicy Bypass `
@@ -108,7 +73,7 @@ twig 'C:\path\to\data.json'
 Choose a version or directory, or skip PATH changes:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Version v3.2.0 -InstallDir "$env:LOCALAPPDATA\Programs\Twig\bin"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Version v3.3.0 -InstallDir "$env:LOCALAPPDATA\Programs\Twig\bin"
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -NoPath
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Help
 ```
@@ -123,7 +88,7 @@ intact. Temporary downloads are cleaned up on success and failure.
 If scripts are restricted, download and verify the release in PowerShell:
 
 ```powershell
-$version = 'v3.2.0'
+$version = 'v3.3.0'
 $asset = 'twig-x86_64-pc-windows-msvc.tar.gz'
 $base = "https://github.com/workdone0/twig/releases/download/$version"
 Invoke-WebRequest -UseBasicParsing "$base/$asset" -OutFile $asset
@@ -170,7 +135,7 @@ If you used a shared custom directory, remove only Twig's installed files.
 ### Linux and macOS
 
 ```bash
-curl -fsSL https://twig.wtf/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/workdone0/twig/master/install.sh | bash
 ```
 
 The Bash installer downloads the latest release, verifies SHA-256 and the
@@ -182,9 +147,9 @@ Linux uses GNU libc; Alpine/musl binaries are not provided. macOS builds target
 To inspect the script first or choose a version/directory:
 
 ```bash
-curl -fsSL https://twig.wtf/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/workdone0/twig/master/install.sh -o install.sh
 bash install.sh --help
-bash install.sh --version v3.2.0 --to "$HOME/.local/bin" --yes
+bash install.sh --version v3.3.0 --to "$HOME/.local/bin" --yes
 ```
 
 If `twig` is not found, add `export PATH="$HOME/.local/bin:$PATH"` to your shell
@@ -227,7 +192,7 @@ Windows SDK; on macOS, install Xcode Command Line Tools; on Linux, use your
 distribution's C build toolchain.
 
 ```bash
-cargo install --locked --git https://github.com/workdone0/twig --tag v3.2.0 twig
+cargo install --locked --git https://github.com/workdone0/twig --tag v3.3.0 twig
 ```
 
 Cargo installs into its own bin directory, usually `~/.cargo/bin` on Unix or
@@ -286,7 +251,7 @@ The TUI requires stdin and stdout attached to a terminal.
 
 ### Keyboard controls
 
-These navigation keys work in both explorers when focus is outside a text field.
+These navigation keys work in normal mode when focus is outside a text field.
 Search and path entry accept text until you press Enter or Esc.
 
 | Action | Controls |
@@ -303,13 +268,12 @@ Search and path entry accept text until you press Enter or Esc.
 | Open help | `?` |
 | Dismiss search/jump | `Esc` |
 | Dismiss help | `Esc`, `?`, `h`, or `Enter` |
-| Close document / quit | `q` closes the web document or quits the TUI; `Ctrl+C` quits the TUI in any mode |
+| Quit | `q` quits in normal mode; `Ctrl+C` quits in any mode |
 
 Click a row to select it; click the selected container again to open it.
-Right-click in the columns returns to the parent. The TUI mouse wheel moves
-selection; the browser wheel scrolls the pane. In the TUI, clipboard ownership is
-kept while Twig runs; persistence after exit depends on the desktop clipboard
-manager. Failures are shown in the status message.
+Right-click in the columns returns to the parent. The mouse wheel moves
+selection. Clipboard ownership is kept while Twig runs; persistence after exit
+depends on the desktop clipboard manager. Failures are shown in the status message.
 
 Paths look like `.users[0].name`; root arrays use `.[0]`. Keys containing
 punctuation, spaces, or empty strings use JSON-quoted brackets, such as
@@ -323,21 +287,18 @@ numeric array order. Non-ASCII characters match exactly.
 
 ### Copying and preview limits
 
-Both interfaces separate a short preview from a complete export. The browser
-also limits exported text to 4 MiB; see the [browser guide](docs/BROWSER.md#limits).
-
-The inspector shows a limited preview. Clipboard `y` exports the **complete
-selected value**, preserving scalar types and order, up to 10,000 nodes; larger
-selections give an explicit error directing you to `--print`. Serialization does
-not preserve original whitespace, comments, anchors, or quoting.
+The inspector shows a limited preview (four levels, 200 nodes, 30 children per
+container). Clipboard `y` exports the **complete selected value**, preserving
+scalar types and order, up to 10,000 nodes; larger selections give an explicit
+error directing you to `--print`. Serialization does not preserve original
+whitespace, comments, anchors, or quoting.
 
 ## Configuration and local data
 
-Themes: `dark` (default) and `light`, with the same colors in the TUI and web
-explorer. Press `t` to toggle and save your preference. Legacy
-`catppuccin-mocha` and `solarized-dark` settings both resolve to `dark`.
-Unknown config keys are preserved. Unknown theme names fall back to the default;
-custom theme definitions are not supported.
+Themes: `dark` (default) and `light`. Press `t` to toggle and save your
+preference. Legacy `catppuccin-mocha` and `solarized-dark` settings both resolve
+to `dark`. Unknown config keys are preserved. Unknown theme names fall back to
+the default; custom theme definitions are not supported.
 
 ```json
 {"theme": "dark"}
@@ -406,15 +367,12 @@ operation, and machine.
 - [Contributing](CONTRIBUTING.md): setup, tests, review, release workflow.
 - [Architecture](docs/ARCHITECTURE.md): data flow and implementation boundaries.
 - [Migration](docs/MIGRATION.md): upgrading from Python 2.x, Rust 3.0, or 3.1.
-- [Privacy and security](SECURITY.md): browser memory, native caches, and reporting issues.
+- [Privacy and security](SECURITY.md): local caches, clipboard, and reporting issues.
 - [3.1 audit archive](docs/EVALUATION.md): historical findings and their resolution.
 - [Changelog](CHANGELOG.md) and [release notes](RELEASE_NOTES.md).
 
-Browser UI source lives in `web/`; the shared engine is in `crates/twig-core`.
-Installation templates and guide styling live in `website/`. The site generates
-its guides from these Markdown files and copies both installers from the
-repository. The Python source remains on
-[legacy-python](https://github.com/workdone0/twig/tree/legacy-python).
+The core parsing and exploration engine lives in `crates/twig-core`. The Python
+source remains on [legacy-python](https://github.com/workdone0/twig/tree/legacy-python).
 
 ## License
 

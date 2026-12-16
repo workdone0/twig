@@ -14,7 +14,7 @@ use chrono::DateTime;
 use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders, List, ListItem, Paragraph, Wrap};
+use ratatui::widgets::{Block, BorderType, Borders, List, ListItem, Paragraph, Wrap};
 use ratatui::Frame;
 use regex::Regex;
 
@@ -33,6 +33,7 @@ pub fn render(
     let block = Block::default()
         .title(" Inspector ")
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(Style::default().fg(theme.warning));
     let inner = block.inner(area);
     f.render_widget(block, area);
@@ -48,29 +49,7 @@ pub fn render(
     let node = node.unwrap();
     let store = store.unwrap();
 
-    let rows = Layout::default()
-        .direction(Direction::Vertical)
-        .constraints([
-            Constraint::Length(1), // path
-            Constraint::Length(5), // details grid
-            Constraint::Length(4), // insights
-            Constraint::Min(3),    // preview
-            Constraint::Min(3),    // source
-        ])
-        .split(inner);
-
-    // Path header (truncate to column width so it doesn't bleed).
-    let chain = build_path_chain(node, store);
-    let path_text = chain.join(" › ");
-    let path_text = truncate_path(&path_text, inner.width as usize);
-    f.render_widget(
-        Paragraph::new(Line::from(path_text))
-            .alignment(Alignment::Center)
-            .style(Style::default().add_modifier(Modifier::DIM)),
-        rows[0],
-    );
-
-    // Details grid.
+    // Build details and insights first so layout allocates only the rows needed.
     let mut details_lines: Vec<Line> = Vec::new();
     details_lines.push(detail_line("Type", capitalize(node.ty.as_str()), theme));
     if node.is_container() {
@@ -94,15 +73,46 @@ pub fn render(
             }
         }
     }
+    let insight_lines = build_insights(node, theme);
+
+    let details_h = (details_lines.len() as u16).saturating_add(1);
+    let insights_h = if insight_lines.is_empty() {
+        0
+    } else {
+        (insight_lines.len() as u16 + 2).min(5)
+    };
+
+    let rows = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Length(1),          // path
+            Constraint::Length(details_h),  // details grid
+            Constraint::Length(insights_h), // insights (collapsed when empty)
+            Constraint::Min(3),             // preview
+            Constraint::Min(3),             // source
+        ])
+        .split(inner);
+
+    // Path header (truncate to column width so it doesn't bleed).
+    let chain = build_path_chain(node, store);
+    let path_text = chain.join(" › ");
+    let path_text = truncate_path(&path_text, inner.width as usize);
+    f.render_widget(
+        Paragraph::new(Line::from(path_text))
+            .alignment(Alignment::Center)
+            .style(Style::default().add_modifier(Modifier::DIM)),
+        rows[0],
+    );
+
     let detail_items: Vec<ListItem> = details_lines.into_iter().map(ListItem::new).collect();
     f.render_widget(List::new(detail_items).style(theme.base_style()), rows[1]);
 
     // Insights (only draw the box if there's content to show).
-    let insight_lines = build_insights(node, theme);
     if !insight_lines.is_empty() {
         let insights_block = Block::default()
             .title(" Smart Insights ")
             .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
             .border_style(Style::default().add_modifier(Modifier::DIM));
         let insights_inner = insights_block.inner(rows[2]);
         f.render_widget(insights_block, rows[2]);
@@ -116,6 +126,7 @@ pub fn render(
     let preview_block = Block::default()
         .title(" Preview ")
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(Style::default().add_modifier(Modifier::DIM));
     let preview_inner = preview_block.inner(rows[3]);
     f.render_widget(preview_block, rows[3]);
@@ -129,6 +140,7 @@ pub fn render(
     let source_block = Block::default()
         .title(" Source preview (limited) ")
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(Style::default().add_modifier(Modifier::DIM));
     let source_inner = source_block.inner(rows[4]);
     f.render_widget(source_block, rows[4]);

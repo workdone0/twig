@@ -5,8 +5,16 @@ earlier are the Python implementation.
 
 ## [Unreleased]
 
-- Update website and repository guidance for the shared web and terminal experience,
-  including a browser walkthrough, privacy details, and 3.2 migration notes.
+## [3.3.0] — 2026-12-16
+
+- Discontinue `twig.wtf` and convert Twig into a focused terminal (TUI + CLI) application;
+  remove `web/`, `website/`, `crates/twig-wasm/`, browser docs, and site build/deploy tooling.
+- Refine the TUI with syntax-colored Miller columns, styled header bar and status toasts,
+  dynamic breadcrumbs, collapsed empty Smart Insights in the Inspector, and rounded borders.
+- Point `install.sh`, `install.ps1`, and TUI help/loading URLs to GitHub (`workdone0/twig`),
+  and add a redirect fallback to `install.sh` for GitHub API rate limits.
+- Update auto-release and release workflows to compare `Cargo.toml` against existing `v*`
+  tags on `master` and auto-generate `release.txt` for GitHub Releases.
 
 ## [3.2.0] — 2026-10-08
 

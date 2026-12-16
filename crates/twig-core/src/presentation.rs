@@ -1,4 +1,4 @@
-//! Canonical palettes and normal-mode keys consumed by both interfaces.
+//! Canonical palettes and normal-mode key bindings for Twig.
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::LazyLock};
 

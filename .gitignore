@@ -20,11 +20,5 @@ Thumbs.db
 
 # Logs
 *.log
-# Generated website and Python tooling
-/website/dist/
+# Python tooling
 __pycache__/
-/web/node_modules/
-/web/dist/
-/web/src/wasm/
-/web/test-results/
-/web/playwright-report/

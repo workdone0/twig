@@ -12,7 +12,8 @@ use anyhow::Result;
 use crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use ratatui::backend::Backend;
 use ratatui::layout::{Constraint, Direction, Layout};
-use ratatui::text::Line;
+use ratatui::style::{Modifier, Style};
+use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Paragraph};
 use ratatui::Terminal;
 use uuid::Uuid;
@@ -520,11 +521,31 @@ fn render(f: &mut ratatui::Frame, app: &mut App) {
         ])
         .split(area);
 
-    let header = Paragraph::new(Line::from(format!(
-        " twig · {} · theme: {} ",
-        app.file.file_name().and_then(|s| s.to_str()).unwrap_or("?"),
-        app.theme.name
-    )))
+    let filename = app
+        .file
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("?");
+    let fmt_label = app.format.to_ascii_uppercase();
+    let sep = Span::styled(" · ", Style::default().add_modifier(Modifier::DIM));
+    let header = Paragraph::new(Line::from(vec![
+        Span::styled(
+            " twig",
+            Style::default()
+                .fg(theme.primary)
+                .add_modifier(Modifier::BOLD),
+        ),
+        sep.clone(),
+        Span::styled(
+            filename.to_string(),
+            Style::default().fg(theme.fg).add_modifier(Modifier::BOLD),
+        ),
+        sep.clone(),
+        Span::styled(fmt_label, Style::default().fg(theme.accent)),
+        sep,
+        Span::styled(app.theme.name, Style::default().fg(theme.secondary)),
+        Span::raw(" "),
+    ]))
     .style(theme.surface_style())
     .block(
         Block::default()
@@ -635,17 +656,16 @@ fn render(f: &mut ratatui::Frame, app: &mut App) {
     match (&app.error, &app.status_message) {
         (Some(_), _) => {} // Errors shown in status bar; nothing extra.
         (None, Some(s)) => {
-            // Lightweight on-body hint.
+            // Lightweight on-body toast with solid surface background.
+            let toast_area = Layout::default()
+                .direction(Direction::Vertical)
+                .constraints([Constraint::Min(1), Constraint::Length(1)])
+                .split(chunks[2])[1];
+            f.render_widget(ratatui::widgets::Clear, toast_area);
             let hint = Paragraph::new(Line::from(format!(" {s}")))
-                .style(theme.primary_style())
+                .style(theme.surface_style().fg(theme.primary))
                 .block(Block::default());
-            f.render_widget(
-                hint,
-                Layout::default()
-                    .direction(Direction::Vertical)
-                    .constraints([Constraint::Min(1), Constraint::Length(1)])
-                    .split(chunks[2])[1],
-            );
+            f.render_widget(hint, toast_area);
         }
         (None, None) => {}
     }

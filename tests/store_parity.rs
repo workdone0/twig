@@ -1,4 +1,4 @@
-//! The native and browser adapters must expose the same document semantics.
+//! The SQLite and in-memory store adapters must expose the same document semantics.
 use twig::{
     adapters::{json_loader::JsonLoader, loader::Loader, yaml_loader::YamlLoader},
     core::store::Store,

@@ -1,66 +1,33 @@
-# Architecture: one Rust core, two interfaces
+# Architecture
 
-Twig has two interactive front ends: a native terminal app and a browser explorer.
-Parsing and exploration live in Rust; each interface owns its input, storage,
-rendering, and platform integration. CLI formatting and repair remain native.
+Twig is a native Rust terminal application (TUI + CLI utilities) for exploring
+JSON, YAML, and HAR files locally. Parsing, storage contracts, and exploration
+algorithms live in `crates/twig-core`, while the root `twig` crate provides
+SQLite caching, CLI formatting/repair/validation, and the Ratatui TUI.
 
-## Shared core and browser explorer
+## Core engine
 
 `crates/twig-core` contains the JSON/YAML node-event parsers, model, storage
-contracts, path resolution, lineage, preview and export algorithms. The native
+contracts, path resolution, lineage, preview and export algorithms. The root
 crate re-exports its model and parser entry points for compatibility. SQL search
-and indexed child/path lookup remain native optimizations behind `NodeStore`.
+and indexed child/path lookup are native optimizations behind `NodeStore`.
 `NodeSink` accepts document-order events; IDs are local to a document. Native
-loading retains cancellation, 1,024-node SQL batches, snapshots and cache publication.
+loading provides cancellation, 1,024-node SQL batches, snapshots, and cache
+publication.
 
-`MemoryStore` is the browser storage adapter, written in Rust. It checks every
-node before retaining it, with limits of 250,000 nodes and 128 MiB of estimated
-retained allocations. The estimate includes index/path duplication and per-node
-overhead; it is not a hard process-memory ceiling. Input buffers, parser state,
-temporary strings, exports and the WebAssembly allocator consume additional
-memory. YAML buffering remains a parser limitation. Limits can reject a file
-smaller than the 20 MiB input cap, and a constrained device may fail earlier.
+`MemoryStore` in `crates/twig-core` provides a bounded in-memory `NodeStore`
+implementation used as a reference oracle in `tests/store_parity.rs` to verify
+SQLite store semantics.
 
-`crates/twig-wasm` exposes a small `wasm-bindgen` document API. The web worker owns
-the Rust document. Messages carry commands and bounded results, never the full
-tree. Scalar values cross the bridge as formatted strings so unsigned 64-bit
-numbers retain their precision. Lists contain at most 256 nodes, with clipped
-row labels. Previews retain native depth/node/child limits and additionally cap
-browser display at 64K characters. Complete clipboard exports retain the
-10,000-node limit and add a 4 MiB browser limit; copying a path uses its full
-stored value, not the clipped display label.
+## Presentation contract
 
-`web/` contains the TypeScript/React interface. Each open document gets its own
-worker. Replacement, closing and cancellation terminate that worker; a generation
-counter discards stale file reads and replies. Queries are serialized. Only the
-theme preference is saved; there is no server processing, document persistence, telemetry, service worker or third-party
-runtime request. Bundled examples need no data fetch. Browser files are never
-included in URLs, logs or request bodies. The page downloads its own scripts and
-WASM, so the installed TUI remains useful for fully offline workflows.
+`crates/twig-core/themes.json` defines two palettes, Dark and Light. Ratatui
+converts these colors to RGB. Dark is the default; legacy theme names resolve to
+Dark, and theme toggles save `dark`/`light`.
 
-Build the WASM bridge, run its engine gate, build the Vite application, then run
-`build_site.py`. The assembler places the explorer at `/`, installation at
-`/install/`, and preserves `/guide/`, `/install.sh` and `/install.ps1`. A missing
-web bundle fails the build. Deployment remains on GitHub Pages with the existing
-domain; no API hosting or DNS migration is needed.
-
-## Shared presentation contract
-
-`crates/twig-core/themes.json` defines exactly two palettes, Dark and Light.
-Ratatui converts these colors to RGB and the web interface consumes the same
-file as CSS variables. Dark is the default on both surfaces. Native legacy
-theme names resolve to Dark, and theme toggles save `dark`/`light`. The browser
-persists only `twig.theme`, handling unavailable local storage without blocking
-the application. Documents and selected paths are never persisted or synced.
-
-`crates/twig-core/bindings.json` defines normal-mode key bindings for both
-interfaces. Each adapter translates the shared actions into interface events.
-Search and jump accept Enter then return focus to navigation; Esc dismisses
-entry/help before navigating back. Browser modifier shortcuts remain native.
-The browser maps `q` to closing its document; the TUI exits. The web layout fills
-the viewport with independently scrolling columns and inspector, shows the
-deepest complete columns that fit like the TUI, and keeps shortcuts/status
-pinned at the bottom. Installation and guides are compact header links.
+`crates/twig-core/bindings.json` defines normal-mode key bindings. Search and
+jump accept Enter then return focus to navigation; Esc dismisses entry/help
+before navigating back. `q` exits the TUI.
 
 ## Native entry points
 
@@ -162,18 +129,13 @@ XDG config only when the new Application Support config does not exist.
 `App::with_config` and loader options permit tests to inject isolated temporary
 state; tests do not require a user's theme/cache or real clipboard.
 
-## Distribution and website
+## Distribution
 
 CI checks Rust stable and the 1.88 minimum across three OSes, plus installer,
-website, dependencies, and cold-ingestion budgets. Auto-release runs after CI
-succeeds on master. Release resolves one existing tag/commit, verifies the
-manifest version, runs CI, builds five targets, and publishes archives, checksums,
-build metadata, and provenance. Recovery does not require moving a tag.
-
-`web/` builds the static browser explorer with Vite and WebAssembly. Python
-build tooling assembles it with guides generated from repository Markdown,
-installation templates in `website/`, and both canonical installers
-(`install.sh` and `install.ps1`). Website deployment
-follows a successful release or a maintainer's manual dispatch, publishing to
-`twig-web` for the existing `twig.wtf` GitHub Pages domain. Old Astro source on
-`gh-pages` is no longer the maintained source.
+dependencies, and cold-ingestion budgets. Auto-release runs after CI succeeds on
+`master`, compares `Cargo.toml` against existing `v*` tags and releases, tags
+any newer version, and dispatches Release. Release resolves the tag/commit,
+verifies the manifest version, runs CI, builds five targets, generates
+`release.txt` from commits since the previous tag, and publishes archives,
+checksums, build metadata, `release.txt`, and provenance. Recovery does not
+require moving a tag.

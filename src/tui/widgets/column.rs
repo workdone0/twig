@@ -123,22 +123,48 @@ impl Column {
 }
 
 fn build_item(node: &Node, query: Option<&str>, theme: &Theme) -> ListItem<'static> {
-    let icon = match node.ty {
-        DataType::Object | DataType::Array => "▶",
-        _ => " ",
-    };
-    let mut preview = String::new();
-    if !node.is_container() {
-        preview = format!(": {}", value_preview(node));
-    }
-    let raw = format!("{icon} {}{preview}", node.key);
+    let is_container = node.is_container();
+    let icon = if is_container { "▶" } else { " " };
 
-    let line = if let Some(q) = query {
-        Line::from(highlight_spans(&raw, q, theme))
+    if let Some(q) = query {
+        let mut preview = String::new();
+        if !is_container {
+            preview = format!(": {}", value_preview(node));
+        }
+        let raw = format!("{icon} {}{preview}", node.key);
+        return ListItem::new(Line::from(highlight_spans(&raw, q, theme)));
+    }
+
+    let mut spans: Vec<Span<'static>> = Vec::with_capacity(4);
+    if is_container {
+        spans.push(Span::styled(
+            format!("{icon} "),
+            Style::default().fg(theme.accent),
+        ));
+        spans.push(Span::styled(
+            node.key.clone(),
+            Style::default().fg(theme.fg).add_modifier(Modifier::BOLD),
+        ));
     } else {
-        Line::from(raw)
-    };
-    ListItem::new(line)
+        spans.push(Span::raw("  "));
+        spans.push(Span::styled(
+            node.key.clone(),
+            Style::default().fg(theme.primary),
+        ));
+        spans.push(Span::styled(
+            ": ",
+            Style::default().add_modifier(Modifier::DIM),
+        ));
+        let val_style = match node.ty {
+            DataType::String => Style::default().fg(theme.success),
+            DataType::Number => Style::default().fg(theme.warning),
+            DataType::Boolean => Style::default().fg(theme.accent),
+            DataType::Null => Style::default().fg(theme.fg).add_modifier(Modifier::DIM),
+            _ => Style::default().fg(theme.fg),
+        };
+        spans.push(Span::styled(value_preview(node), val_style));
+    }
+    ListItem::new(Line::from(spans))
 }
 
 fn value_preview(node: &Node) -> String {
@@ -172,9 +198,5 @@ fn highlight_spans(text: &str, query: &str, theme: &Theme) -> Vec<Span<'static>>
     if start < text.len() {
         spans.push(Span::raw(text[start..].to_string()));
     }
-    spans.push(Span::styled(
-        String::new(),
-        Style::default().add_modifier(Modifier::DIM),
-    ));
     spans
 }

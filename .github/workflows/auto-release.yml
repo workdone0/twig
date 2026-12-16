@@ -31,12 +31,20 @@ jobs:
             echo "Release $TAG already exists"
             exit 0
           fi
+          LATEST_TAG=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1 || true)
           if git rev-parse "$TAG" >/dev/null 2>&1; then
             if [[ "$(git rev-parse "$TAG^{commit}")" != "$VERIFIED_SHA" ]]; then
-              echo "Version already tagged at another commit; bump the package version"
+              echo "Version $TAG already tagged at another commit; bump Cargo.toml to release"
               exit 0
             fi
           else
+            if [[ -n "$LATEST_TAG" ]]; then
+              HIGHEST=$(printf '%s\n%s\n' "$LATEST_TAG" "$TAG" | sort -V | tail -n 1)
+              if [[ "$HIGHEST" != "$TAG" ]]; then
+                echo "Cargo.toml version $TAG is not newer than latest tag $LATEST_TAG; skipping release"
+                exit 0
+              fi
+            fi
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git tag -a "$TAG" "$VERIFIED_SHA" -m "Release $TAG"

@@ -1,11 +1,11 @@
 [workspace]
-members = ["crates/twig-core", "crates/twig-wasm"]
+members = ["crates/twig-core"]
 resolver = "2"
 
 [package]
 name = "twig"
-version = "3.2.0"
-description = "Explore JSON, YAML, and HAR locally in your terminal, with a Rust core shared by the Twig web explorer."
+version = "3.3.0"
+description = "Explore JSON, YAML, and HAR locally in your terminal."
 readme = "README.md"
 authors = ["Shubham Kumar"]
 license = "MIT"

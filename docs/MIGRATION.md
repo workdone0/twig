@@ -9,18 +9,10 @@ Use the [installation guide](../README.md#installation) for the latest release.
 The CLI commands, native cache locations, and file-opening workflow stay the
 same. Reinstall or upgrade using the [installation guide](../README.md#installation).
 
-- The web explorer is now available at [twig.wtf](https://twig.wtf/). It uses the
-  same Rust parsing and exploration core, with a browser memory store instead
-  of native SQLite. No account or file upload is needed.
-- Themes are **Dark** and **Light** in both interfaces. Existing
-  `catppuccin-mocha` and `solarized-dark` settings select Dark. Press `t` to switch.
-- Navigation shortcuts are shared. In the browser, `q` closes the document and
-  leaves the tab open; in the TUI it exits Twig.
-- Browser documents are session-only and capped at 20 MiB, with additional
-  resource limits. Opening the same file in the TUI is a separate session;
-  selected paths and preferences do not transfer automatically.
-
-See the [browser guide](BROWSER.md) for loading, copying, limits, and privacy.
+- Themes are **Dark** and **Light**. Existing `catppuccin-mocha` and
+  `solarized-dark` settings select Dark. Press `t` to switch.
+- Windows PowerShell installation (`install.ps1`) includes checksum/version
+  verification, PATH setup, and staged upgrades.
 
 ## From Python 2.x
 
@@ -72,7 +64,7 @@ the [current controls](../README.md#keyboard-controls).
 
 ## Configuration
 
-Themes are now `dark` and `light`, shared with the browser explorer. Both old
+Themes are now `dark` and `light`. Both old
 `catppuccin-mocha` and `solarized-dark` preferences resolve to `dark`; toggling
 with `t` saves a canonical name. Unknown JSON
 keys are retained; unknown theme names fall back to Dark.
@@ -85,7 +77,7 @@ precedence. A save failure is reported rather than silently treated as success.
 
 ## Data and resource contracts
 
-Both the Python and Rust terminal apps use SQLite. The web explorer uses memory. New caches are
+Both the Python and Rust terminal apps use SQLite. New caches are
 private but unencrypted, with retention and cleanup controls. `--no-cache` still
 uses temporary disk storage. See [local data](../README.md#configuration-and-local-data).
 

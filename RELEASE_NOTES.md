@@ -1,39 +1,41 @@
-# Twig 3.2.0 — One core, terminal and browser
+# Twig — Terminal data explorer
 
-Twig now opens directly into a full-page web explorer at [twig.wtf](https://twig.wtf).
-The browser and terminal share Rust parsers, node and path handling, search,
-preview and export behavior. The native app keeps its SQLite cache and queries;
-the browser uses an in-memory store inside a WebAssembly worker.
+Twig is a local Rust TUI and CLI for exploring JSON, YAML, and HAR files in your
+terminal.
 
-## Browser explorer
+## Highlights
 
-- Open or drop JSON, YAML and HAR files, paste input, or explore bundled examples.
-- Navigate Miller columns, breadcrumbs and an inspector with mouse or keyboard.
-- Search literal keys and values, jump to paths, and copy paths or complete values
-  without losing large-integer precision.
-- Files are processed in your browser and are not uploaded. Documents are session-only,
-  with no accounts, analytics or persistent document cache.
-- Inputs are capped at 20 MiB, with additional node/allocation limits. Cancel or
-  replace a document by terminating its worker. Use the TUI for larger files.
-- Responsive layouts keep the focused column accessible on narrow screens.
-
-## A consistent terminal and web experience
-
-- Exactly two themes, Dark and Light, with palettes and normal navigation bindings
-  shared across both interfaces. Press `t` to switch; each interface remembers its
-  own preference. Legacy theme names resolve to Dark.
-- Arrows and `hjkl`, Enter, `g/G`, `/`, `:`, `n/N`, `c`, `y`, and `?` work across
-  both interfaces. `q` closes the browser document or exits the terminal app.
-- Existing CLI commands, native caching and the 10,000-node export limit remain.
-- Windows PowerShell installation includes checksum/version verification, PATH
-  setup and staged upgrades; platform installation guidance is expanded.
+- **Interactive Miller columns** with syntax-colored keys and scalar values,
+  dynamic breadcrumbs, and a right-side Inspector with Details, Smart Insights
+  (URLs, hex colors, ISO-8601 timestamps), Preview, and Source panels.
+- **Fast local SQLite caching** with content hashing, atomic generation
+  publication, `--no-cache`, `--rebuild-db`, and `--clear-cache`.
+- **Two built-in themes** (`dark` and `light`), toggled with `t`.
+- **CLI utilities**: `--print` formatting, `--fix` JSON repair, `--check`
+  validation, and stdin support via `-`.
+- **Automated releases**: pushing or merging a version bump on `master` tags the
+  release after CI passes and publishes prebuilt binaries, SHA-256 checksums,
+  provenance, and generated `release.txt`.
 
 ## Install or upgrade
 
-See [installation instructions](https://twig.wtf/install/) or download a binary
-archive below. Releases include checksums, provenance and per-platform build metadata.
-Source builds require Rust 1.88+ and a C compiler. Existing configuration is supported;
-the old named themes now select Dark. Web and terminal documents/preferences do not sync.
+Linux / macOS:
 
-Browser export also has a 4 MiB limit. Parsing and export remain subject to resource
-limits; formatting and repair are available through the CLI, not the browser UI.
+```bash
+curl -fsSL https://raw.githubusercontent.com/workdone0/twig/master/install.sh | bash
+```
+
+Windows (PowerShell):
+
+```powershell
+Invoke-WebRequest -UseBasicParsing `
+  https://raw.githubusercontent.com/workdone0/twig/master/install.ps1 `
+  -OutFile install.ps1
+powershell -NoProfile `
+  -ExecutionPolicy Bypass `
+  -File .\install.ps1
+```
+
+Or download a prebuilt binary archive from
+[GitHub Releases](https://github.com/workdone0/twig/releases/latest).
+Source builds require Rust 1.88+ and a C compiler.

@@ -44,7 +44,7 @@ done
 case "$(uname -s)" in
     Linux) os=unknown-linux-gnu ;;
     Darwin) os=apple-darwin ;;
-    MINGW*|MSYS*|CYGWIN*) fail 'On Windows, use the PowerShell installer: https://twig.wtf/guide/#windows' ;;
+    MINGW*|MSYS*|CYGWIN*) fail 'On Windows, use the PowerShell installer: https://github.com/workdone0/twig#windows' ;;
     *) fail 'this installer supports Linux and macOS' ;;
 esac
 case "$(uname -m)" in
@@ -68,7 +68,11 @@ else
     need cargo
 fi
 if [[ "$VERSION" == latest ]]; then
-    VERSION="$(curl --proto '=https' --tlsv1.2 --connect-timeout 15 --max-time 120 --retry 3 -fsSL "https://api.github.com/repos/${TWIG_REPO}/releases/latest" | sed -n 's/.*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
+    VERSION="$(curl --proto '=https' --tlsv1.2 --connect-timeout 15 --max-time 120 --retry 3 -fsSL "https://api.github.com/repos/${TWIG_REPO}/releases/latest" 2>/dev/null | sed -n 's/.*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1 || true)"
+    if [[ -z "$VERSION" ]]; then
+        latest_url="$(curl --proto '=https' --tlsv1.2 --connect-timeout 15 --max-time 120 --retry 3 -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/${TWIG_REPO}/releases/latest" || true)"
+        VERSION="${latest_url##*/}"
+    fi
 fi
 [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+][A-Za-z0-9.-]+)?$ ]] || fail "invalid release tag: $VERSION"
 printf 'Install Twig %s via %s into %s\n' "$VERSION" "$METHOD" "$INSTALL_DIR"

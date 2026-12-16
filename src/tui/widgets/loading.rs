@@ -3,7 +3,7 @@
 use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
 use ratatui::style::Style;
 use ratatui::text::Line;
-use ratatui::widgets::{Block, Borders, Clear, Paragraph, Wrap};
+use ratatui::widgets::{Block, BorderType, Borders, Clear, Paragraph, Wrap};
 use ratatui::Frame;
 
 use crate::tui::theme::Theme;
@@ -24,6 +24,7 @@ pub fn render(f: &mut Frame, area: Rect, theme: &Theme, file: &str, frame: usize
     let block = Block::default()
         .title(" Loading ")
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(Style::default().fg(theme.primary))
         .padding(ratatui::widgets::Padding::new(2, 2, 1, 1));
     let modal_h = (logo_lines + 4 + 2)
@@ -66,7 +67,7 @@ pub fn render(f: &mut Frame, area: Rect, theme: &Theme, file: &str, frame: usize
         inner[2],
     );
     f.render_widget(
-        Paragraph::new(Line::from("https://twig.wtf"))
+        Paragraph::new(Line::from("https://github.com/workdone0/twig"))
             .style(Style::default().fg(theme.fg))
             .alignment(Alignment::Center)
             .wrap(Wrap { trim: false }),

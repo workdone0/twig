@@ -20,11 +20,21 @@ pub fn render(
         .zip(store)
         .and_then(|(n, s)| s.get_path(n.id).ok())
         .unwrap_or_default();
-    let display = truncate(&full_path, 100);
+    let max_width = (area.width as usize).saturating_sub(8).max(16);
+    let display = if full_path.is_empty() {
+        ".".to_string()
+    } else {
+        truncate(&full_path, max_width)
+    };
     let line = Line::from(vec![
-        Span::styled("Path: ", Style::default().add_modifier(Modifier::BOLD)),
+        Span::styled(
+            " Path ",
+            Style::default()
+                .fg(theme.accent)
+                .add_modifier(Modifier::BOLD),
+        ),
+        Span::styled("› ", Style::default().add_modifier(Modifier::DIM)),
         Span::styled(display, theme.primary_style()),
-        Span::styled("  (path)", Style::default().add_modifier(Modifier::DIM)),
     ]);
     f.render_widget(Paragraph::new(line).style(theme.base_style()), area);
 }

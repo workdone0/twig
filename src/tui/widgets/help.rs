@@ -3,7 +3,7 @@
 use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders, Clear, Padding, Paragraph, Wrap};
+use ratatui::widgets::{Block, BorderType, Borders, Clear, Padding, Paragraph, Wrap};
 use ratatui::Frame;
 
 use crate::tui::theme::Theme;
@@ -60,6 +60,7 @@ pub fn render(f: &mut Frame, area: Rect, theme: &Theme, version: &str) {
     let block = Block::default()
         .title(" Help ")
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(Style::default().fg(theme.primary))
         .padding(Padding::new(2, 2, 1, 1));
     let inner = block.inner(modal);
@@ -103,7 +104,7 @@ pub fn render(f: &mut Frame, area: Rect, theme: &Theme, version: &str) {
         chunks[2],
     );
     f.render_widget(
-        Paragraph::new(Line::from("https://twig.wtf"))
+        Paragraph::new(Line::from("https://github.com/workdone0/twig"))
             .alignment(Alignment::Center)
             .style(Style::default().fg(theme.primary))
             .wrap(Wrap { trim: false }),

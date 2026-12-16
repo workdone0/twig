@@ -3,7 +3,7 @@
 use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders, Clear, Paragraph};
+use ratatui::widgets::{Block, BorderType, Borders, Clear, Paragraph};
 use ratatui::Frame;
 
 use crate::tui::theme::Theme;
@@ -22,6 +22,7 @@ pub fn render(f: &mut Frame, area: Rect, theme: &Theme, query: &str) {
     let block = Block::default()
         .title(" Jump to Path ")
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(Style::default().fg(theme.primary));
     let inner = block.inner(modal);
     f.render_widget(block, modal);

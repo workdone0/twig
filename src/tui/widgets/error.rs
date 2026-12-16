@@ -7,7 +7,7 @@
 use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders, Clear, Padding, Paragraph, Wrap};
+use ratatui::widgets::{Block, BorderType, Borders, Clear, Padding, Paragraph, Wrap};
 use ratatui::Frame;
 
 use crate::tui::theme::Theme;
@@ -31,6 +31,7 @@ pub fn render(f: &mut Frame, area: Rect, theme: &Theme, error: Option<&str>) {
     let block = Block::default()
         .title(" Load Failed ")
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(Style::default().fg(theme.error))
         .padding(Padding::new(2, 2, 1, 1));
     let inner = block.inner(modal);

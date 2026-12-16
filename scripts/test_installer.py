@@ -46,6 +46,12 @@ else /bin/cp "$MOCK_ROOT/archive" "$out"; fi
         return subprocess.run([str(self.bin / "bash"), str(SCRIPT), *args], text=True, capture_output=True, env=self.env)
     def test_help_from_pipe(self):
         p=self.run_installer("--help",pipe=True);self.assertEqual(p.returncode,0,p.stderr);self.assertIn("Usage",p.stdout)
+    def test_install_from_pipe_without_yes(self):
+        p=self.run_installer(pipe=True)
+        self.assertEqual(p.returncode,0,p.stderr)
+        installed=self.root/".local/bin/twig"
+        self.assertTrue(installed.exists())
+        self.assertIn("Installed",p.stdout)
     def test_missing_option_and_unknown(self):
         for flag in ["--version", "--to", "--method", "--unknown"]: self.assertNotEqual(self.run_installer(flag).returncode,0)
     def test_fetch_shasum_fallback_and_cleanup(self):

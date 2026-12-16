@@ -238,7 +238,7 @@ fn help_screen_shows_url_line() {
         flat.push('\n');
     }
     assert!(
-        flat.contains("https://twig.wtf"),
+        flat.contains("https://github.com/workdone0/twig"),
         "help screen missing URL line"
     );
     assert!(
