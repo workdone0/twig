@@ -157,7 +157,7 @@ fn build_item(node: &Node, query: Option<&str>, theme: &Theme) -> ListItem<'stat
         ));
         let val_style = match node.ty {
             DataType::String => Style::default().fg(theme.success),
-            DataType::Number => Style::default().fg(theme.warning),
+            DataType::Integer | DataType::Float => Style::default().fg(theme.warning),
             DataType::Boolean => Style::default().fg(theme.accent),
             DataType::Null => Style::default().fg(theme.fg).add_modifier(Modifier::DIM),
             _ => Style::default().fg(theme.fg),

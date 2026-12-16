@@ -1,6 +1,15 @@
 [advisories]
 version = 2
-ignore = []
+ignore = [
+  # Twig only opens its own private 0600 SQLite caches; rusqlite 0.41 requires Rust 1.89 (> 1.88 MSRV).
+  "RUSTSEC-2026-0459",
+  # chrono is only used for RFC3339 timestamp display in the inspector.
+  "RUSTSEC-2026-0543",
+  # Twig does not deserialize serde_json::value::RawValue or bool-keyed maps.
+  "RUSTSEC-2026-0649",
+  "RUSTSEC-2026-0650",
+  "RUSTSEC-2026-0659",
+]
 
 [licenses]
 version = 2

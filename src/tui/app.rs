@@ -521,11 +521,7 @@ fn render(f: &mut ratatui::Frame, app: &mut App) {
         ])
         .split(area);
 
-    let filename = app
-        .file
-        .file_name()
-        .and_then(|s| s.to_str())
-        .unwrap_or("?");
+    let filename = app.file.file_name().and_then(|s| s.to_str()).unwrap_or("?");
     let fmt_label = app.format.to_ascii_uppercase();
     let sep = Span::styled(" · ", Style::default().add_modifier(Modifier::DIM));
     let header = Paragraph::new(Line::from(vec![
